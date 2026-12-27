@@ -188,9 +188,11 @@ export default function Sidebar({ role = 'student', userName = 'Student', userIn
 
         {/* Logo */}
         <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
-          <ZcashLogo />
+          <span style={{ display: 'flex', filter: 'drop-shadow(0 3px 10px var(--gold-glow))' }}>
+            <ZcashLogo />
+          </span>
           <span style={{ fontFamily: 'var(--serif)', fontSize: '20px', color: 'var(--ink)' }}>
-            Zcash <em style={{ fontStyle: 'italic' }}>Builders</em>
+            Zcash <em style={{ fontStyle: 'italic', color: 'var(--gold)' }}>Builders</em>
           </span>
         </Link>
 

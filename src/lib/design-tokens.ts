@@ -5,6 +5,9 @@ export const tokens = {
   gold: '#f4b728',
   goldDim: 'rgba(244,183,40,0.3)',
   goldFaint: 'rgba(244,183,40,0.06)',
+  ember: '#d9741c',
+  goldHi: '#ffd469',
+  ice: '#9ab7c2',
   blue: '#63b4ff',
   purple: '#c084fc',
   success: '#4ade80',
@@ -36,6 +39,6 @@ export const achievements = [
 export const STAGE_META = [
   { id: '00', color: 'var(--ink-3)', border: 'var(--line-2)', label: 'Stage 00', name: 'Blockchain Fundamentals', lessons: 20, weeks: '1–2' },
   { id: '01', color: 'var(--gold)',  border: 'var(--gold-dim)', label: 'Stage 01', name: 'Understand Zcash',       lessons: 14, weeks: '3–4' },
-  { id: '02', color: 'var(--blue)',  border: 'rgba(99,180,255,0.3)', label: 'Stage 02', name: 'Build with Zcash',  lessons: 18, weeks: '5–6' },
-  { id: '03', color: 'var(--purple)',border: 'rgba(192,132,252,0.3)', label: 'Stage 03', name: 'Contribute to Zcash', lessons: 14, weeks: '7–8' },
+  { id: '02', color: 'var(--ember)',  border: 'rgba(217,116,28,0.35)', label: 'Stage 02', name: 'Build with Zcash',  lessons: 18, weeks: '5–6' },
+  { id: '03', color: 'var(--gold-hi)',border: 'rgba(255,212,105,0.35)', label: 'Stage 03', name: 'Contribute to Zcash', lessons: 14, weeks: '7–8' },
 ]
