@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import Sidebar from '@/components/nav/Sidebar'
+import { QuickStartsPrompt } from '@/components/quick-starts/QuickStartsPrompt'
 import type { ChatMessage, Profile } from '@/types'
 import { achievements as ACHIEVEMENTS, STAGE_META } from '@/lib/design-tokens'
 
@@ -142,8 +143,11 @@ export default function PortalPage() {
     return () => { client.removeChannel(sub) }
   }, [activeChannel, profile])  // eslint-disable-line
 
-  // scroll on new message
-  useEffect(() => { chatEndRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages])
+  // Scroll the chat box on new messages, without moving the rest of the page
+  useEffect(() => {
+    const box = chatEndRef.current?.parentElement
+    box?.scrollTo({ top: box.scrollHeight, behavior: 'smooth' })
+  }, [messages])
 
   async function switchChannel(ch: string) {
     setActiveChannel(ch)
@@ -235,6 +239,11 @@ export default function PortalPage() {
                 Welcome back, <em style={{ fontStyle: 'italic', color: 'var(--gold)' }}>{(profile?.name || 'Builder').split(' ')[0]}</em>
               </h1>
             </div>
+
+            {/* Not in a cohort yet: point to the open guides */}
+            {profile && !profile.cohort_id && (
+              <div style={{ marginBottom: '20px' }}><QuickStartsPrompt /></div>
+            )}
 
             {/* Profile card */}
             <div style={{ background: 'var(--bg-1)', border: '1px solid var(--line)', borderRadius: '12px', padding: '24px', marginBottom: '20px' }}>

@@ -8,6 +8,8 @@ export interface NavSection {
   /** id of the section element on the page */
   id: string
   label: string
+  /** Page to open instead of scrolling to the section */
+  href?: string
 }
 
 const MOBILE_QUERY = '(max-width: 960px)'
@@ -39,9 +41,14 @@ export function LandingNav({ sections }: { sections: NavSection[] }) {
     const update = () => {
       frame = 0
       let active = ''
+      let activeTop = -Infinity
+      // The links may be in a different order from the sections on the page.
       for (const { id } of sections) {
-        const el = document.getElementById(id)
-        if (el && el.getBoundingClientRect().top <= 140) active = id
+        const top = document.getElementById(id)?.getBoundingClientRect().top
+        if (top !== undefined && top <= 140 && top > activeTop) {
+          active = id
+          activeTop = top
+        }
       }
       setCurrent(active)
     }
@@ -81,14 +88,14 @@ export function LandingNav({ sections }: { sections: NavSection[] }) {
   const sectionLinks = (keyPrefix: string) =>
     sections.map(section => (
       <li key={`${keyPrefix}-${section.id}`}>
-        <a
-          href={`#${section.id}`}
+        <Link
+          href={section.href ?? `#${section.id}`}
           className={`${styles.navLink} ${current === section.id ? styles.navLinkActive : ''}`}
           aria-current={current === section.id ? 'location' : undefined}
           onClick={close}
         >
           {section.label}
-        </a>
+        </Link>
       </li>
     ))
 
