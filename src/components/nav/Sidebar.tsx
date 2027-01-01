@@ -4,13 +4,6 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-interface NavItem {
-  href: string
-  label: string
-  icon: React.ReactNode
-  children?: { href: string; label: string }[]
-}
-
 interface SidebarProps {
   role?: 'student' | 'admin' | 'admin+student' | 'mentor' | 'region_lead'
   userName?: string
@@ -84,20 +77,23 @@ const icons = {
   ),
 }
 
+function isLearnRoute(pathname: string) {
+  return pathname.startsWith('/learn') || pathname.startsWith('/dashboard')
+}
+
 export default function Sidebar({ role = 'student', userName = 'Student', userInitial = 'S', cohort = 'Cohort 01' }: SidebarProps) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
-  const [learnExpanded, setLearnExpanded] = useState(false)
+  const [learnExpanded, setLearnExpanded] = useState(() => isLearnRoute(pathname))
+  const [previousPathname, setPreviousPathname] = useState(pathname)
 
-  // Close sidebar on route change
-  useEffect(() => { setOpen(false) }, [pathname])
-
-  // Auto-expand learn dropdown if on a learn route
-  useEffect(() => {
-    if (pathname.startsWith('/learn') || pathname.startsWith('/dashboard')) {
-      setLearnExpanded(true)
-    }
-  }, [pathname])
+  // On route change, close the sidebar and expand the learn dropdown on learn routes.
+  // Adjusted during render rather than in an effect to avoid an extra commit.
+  if (pathname !== previousPathname) {
+    setPreviousPathname(pathname)
+    setOpen(false)
+    if (isLearnRoute(pathname)) setLearnExpanded(true)
+  }
 
   // Prevent body scroll when sidebar is open on mobile
   useEffect(() => {
@@ -188,9 +184,11 @@ export default function Sidebar({ role = 'student', userName = 'Student', userIn
 
         {/* Logo */}
         <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
-          <ZcashLogo />
+          <span style={{ display: 'flex', filter: 'drop-shadow(0 3px 10px var(--gold-glow))' }}>
+            <ZcashLogo />
+          </span>
           <span style={{ fontFamily: 'var(--serif)', fontSize: '20px', color: 'var(--ink)' }}>
-            Zcash <em style={{ fontStyle: 'italic' }}>Builders</em>
+            Zcash <em style={{ fontStyle: 'italic', color: 'var(--gold)' }}>Builders</em>
           </span>
         </Link>
 

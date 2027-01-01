@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import Sidebar from '@/components/nav/Sidebar'
+import Crest from '@/components/ui/Crest'
 import type { Profile, LabSubmission, LabStatus } from '@/types'
 import { STAGE_META } from '@/lib/design-tokens'
 import { LESSON_MAP, type LessonMeta } from '@/lib/curriculum/lessons'
@@ -352,6 +353,7 @@ export default function DashboardPage() {
   const nextLesson       = programLessons.find(l => !completedIds.has(l.id)) ?? null
   const nextAccent       = 'var(--gold)'
   const lengthLabel      = `${program.length}-${program.unit}`
+  const nextLesson       = ALL_LESSONS.find(l => !completedIds.has(l.id)) ?? null
 
   return (
     <>
@@ -367,9 +369,9 @@ export default function DashboardPage() {
       <div className="page-with-nav">
       <div className="page-content" style={{ maxWidth: '800px' }}>
 
-        {/* Header */}
-        <div className="dash-head" style={{ marginBottom: '24px' }}>
-          <div style={{ fontFamily: 'var(--mono)', fontSize: '10px', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '6px' }}>
+        {/* Header — editorial serif numeral */}
+        <div className="dash-head" style={{ marginBottom: '20px' }}>
+          <div style={{ fontFamily: 'var(--mono)', fontSize: '10px', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '10px' }}>
             Learning Dashboard
           </div>
           <h1 style={{ fontFamily: 'var(--serif)', fontSize: 'clamp(26px,3vw,36px)', letterSpacing: '-0.025em', margin: '0 0 8px' }}>
@@ -377,24 +379,52 @@ export default function DashboardPage() {
           </h1>
           <div style={{ fontFamily: 'var(--mono)', fontSize: '11px', color: 'var(--ink-4)' }}>
             {lengthLabel} · {completedLessons} / {totalLessons} lessons · {submittedLabs} / {programLabs.length} labs submitted · {profile?.xp || 0} XP
+          <h1 className="num-display" style={{ fontSize: 'clamp(46px,8vw,88px)', margin: '0 0 10px' }}>
+            {nextLesson ? <>Week {nextLesson.week}<span style={{ color: 'var(--ember)' }}>.</span></> : <>Complete<span style={{ color: 'var(--ember)' }}>.</span></>}
+          </h1>
+          <div style={{ fontFamily: 'var(--mono)', fontSize: '11px', color: 'var(--ink-4)', letterSpacing: '0.02em' }}>
+            8-week journey · {completedLessons} / {totalLessons} lessons · {Object.keys(labSubs).length} / {TOTAL_LABS} labs submitted · {profile?.xp || 0} XP
           </div>
-          <div style={{ height: '4px', background: 'var(--bg-4)', borderRadius: '2px', overflow: 'hidden', marginTop: '12px' }}>
-            <div style={{ height: '100%', width: '100%', transform: `scaleX(${overallPct / 100})`, transformOrigin: 'left', background: 'var(--gold)', borderRadius: '2px', transition: 'transform 0.3s' }} />
+        </div>
+
+        {/* Stat row */}
+        <div className="stat-row" style={{ marginBottom: '20px' }}>
+          <div className="stat">
+            <div className="stat-k"><span className="stat-sq" style={{ background: 'var(--gold)' }} />Total XP</div>
+            <div className="stat-v">{(profile?.xp || 0).toLocaleString()}</div>
+          </div>
+          <div className="stat">
+            <div className="stat-k"><span className="stat-sq" style={{ background: 'var(--ember)' }} />Lessons</div>
+            <div className="stat-v">{completedLessons} <small>/ {totalLessons}</small></div>
+          </div>
+          <div className="stat">
+            <div className="stat-k"><span className="stat-sq" style={{ background: 'var(--gold-dim)' }} />Labs</div>
+            <div className="stat-v">{Object.keys(labSubs).length} <small>/ {TOTAL_LABS}</small></div>
+          </div>
+          <div className="stat" style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+            <div>
+              <div className="stat-k"><span className="stat-sq" style={{ background: 'var(--ice)' }} />Progress</div>
+              <div className="stat-v">{overallPct}%</div>
+            </div>
+            <div className="donut" aria-hidden="true" style={{ ['--p' as string]: overallPct, width: '52px', height: '52px', marginLeft: 'auto' }} />
           </div>
         </div>
 
         {/* Continue where you left off */}
         {nextLesson ? (
           <Link href={`/learn/${nextLesson.id}`}
-            style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '18px 20px', marginBottom: '24px', background: 'var(--bg-1)', border: `1px solid ${tint(nextAccent, 40)}`, borderRadius: '12px', textDecoration: 'none' }}>
+            style={{ display: 'flex', alignItems: 'center', gap: '18px', padding: '18px 22px', marginBottom: '24px', background: 'radial-gradient(130% 150% at 90% -30%, var(--gold-faint) 0%, transparent 55%), var(--bg-1)', border: '1px solid var(--gold-dim)', borderRadius: '14px', textDecoration: 'none', boxShadow: 'var(--glow)' }}>
+            <span className="crest-glow" style={{ flexShrink: 0 }}>
+              <Crest label={nextLesson.stage} size={56} />
+            </span>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontFamily: 'var(--mono)', fontSize: '10px', letterSpacing: '0.12em', textTransform: 'uppercase', color: nextAccent, marginBottom: '4px' }}>
+              <div style={{ fontFamily: 'var(--mono)', fontSize: '10px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '4px' }}>
                 {completedLessons === 0 ? 'Start here' : 'Continue'} · Stage {nextLesson.stage} · Week {nextLesson.week}
               </div>
-              <div style={{ fontSize: '16px', fontWeight: 600, color: 'var(--ink)', marginBottom: '2px' }}>{nextLesson.title}</div>
+              <div style={{ fontFamily: 'var(--serif)', fontSize: '20px', letterSpacing: '-0.015em', color: 'var(--ink)', marginBottom: '3px' }}>{nextLesson.title}</div>
               <div style={{ fontFamily: 'var(--mono)', fontSize: '11px', color: 'var(--ink-4)' }}>{nextLesson.duration} min · +{nextLesson.xp} XP</div>
             </div>
-            <span style={{ padding: '9px 16px', background: nextAccent, color: '#000', fontWeight: 700, fontSize: '12px', borderRadius: '7px', flexShrink: 0, whiteSpace: 'nowrap' }}>
+            <span className="btn-grad" style={{ padding: '10px 18px', fontWeight: 700, fontSize: '12px', borderRadius: '8px', flexShrink: 0, whiteSpace: 'nowrap' }}>
               {completedLessons === 0 ? 'Start' : 'Resume'} →
             </span>
           </Link>
@@ -424,6 +454,9 @@ export default function DashboardPage() {
                   <div style={{ minWidth: '40px', height: '36px', padding: '0 8px', borderRadius: '9px', background: tint(accent, 10), border: `1px solid ${headStage?.border ?? 'var(--line-2)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--mono)', fontSize: '10px', color: accent, flexShrink: 0 }}>
                     {sess.label.replace(/[^0-9]/g, '') || String(si + 1)}
                   </div>
+                  <span style={{ flexShrink: 0, lineHeight: 0 }}>
+                    <Crest label={stage.id} size={34} sublabel="" dim={!published} />
+                  </span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: '15px', fontWeight: 600, color: 'var(--ink-2)', marginBottom: '2px' }}>
                       {sess.label}{sess.title ? ` — ${sess.title}` : ''}
