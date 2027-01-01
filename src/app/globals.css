@@ -7,6 +7,13 @@
   --gold-dim:    #b8862a;
   --gold-glow:   rgba(244,183,40,0.12);
   --gold-faint:  rgba(244,183,40,0.04);
+  /* ── explorer theme additions ── warm gradient, ember + one cool accent ── */
+  --ember:       #d9741c;
+  --gold-hi:     #ffd469;
+  --ice:         #9ab7c2;   /* restrained cool accent — "shielded / verify" */
+  --grad:        linear-gradient(152deg,#ffd469 0%,#f4b728 42%,#d9741c 100%);
+  --glow:        0 6px 22px rgba(244,183,40,0.22);
+  --glow-lg:     0 10px 30px rgba(244,183,40,0.26);
   --bg:   #0a0a0a;
   --bg-1: #0d0d0d;
   --bg-2: #121212;
@@ -300,6 +307,56 @@ a { color:inherit; text-decoration:none; }
 .show-tablet { display:none; }
 @media (max-width:1024px) { .hide-tablet { display:none; } .show-tablet { display:block; } }
 @media (max-width:640px) { .hide-mobile { display:none; } .show-mobile { display:block; } }
+
+/* ── Explorer theme — display numerals, gradient accent, stat row, crest ── */
+.num-display {
+  font-family:var(--serif);
+  font-weight:400;
+  line-height:0.9;
+  letter-spacing:-0.03em;
+  font-variant-numeric:tabular-nums;
+}
+.btn-grad {
+  background:var(--grad);
+  color:#1a1200;
+  border:none;
+  box-shadow:var(--glow);
+}
+.btn-grad:hover { box-shadow:var(--glow-lg); }
+.crest-glow { filter:drop-shadow(0 10px 26px var(--gold-glow)); }
+
+/* a bordered-cell stat row, like the explorer's metric strip */
+.stat-row {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  border:1px solid var(--line);
+  border-radius:var(--r-2xl);
+  overflow:hidden;
+  background:var(--bg-1);
+}
+.stat-row .stat { padding:16px 18px; border-left:1px solid var(--line); }
+.stat-row .stat:first-child { border-left:none; }
+.stat-row .stat-k {
+  display:flex; align-items:center; gap:7px;
+  font-size:11.5px; color:var(--ink-4); margin-bottom:9px;
+}
+.stat-row .stat-sq { width:8px; height:8px; border-radius:2px; flex-shrink:0; }
+.stat-row .stat-v {
+  font-family:var(--serif); font-size:28px; line-height:1;
+  letter-spacing:-0.01em; font-variant-numeric:tabular-nums; color:var(--ink);
+}
+.stat-row .stat-v small { font-family:var(--mono); font-size:11px; color:var(--ink-4); }
+@media (max-width:640px) { .stat-row { grid-template-columns:repeat(2,1fr); }
+  .stat-row .stat:nth-child(odd){ border-left:none; } }
+
+/* progress donut (conic ring) — pass --p as a 0–100 number */
+.donut {
+  --p:0; width:116px; height:116px; border-radius:50%; flex-shrink:0; position:relative;
+  background:conic-gradient(from 0deg,var(--ember),var(--gold) calc(var(--p)*1%),var(--bg-4) 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent 63%,#000 64%);
+  mask:radial-gradient(farthest-side,transparent 63%,#000 64%);
+}
+.donut-c { position:absolute; inset:0; display:grid; place-content:center; text-align:center; }
 
 /* Accessibility: no smooth-scroll animation for visitors who ask for reduced motion */
 @media (prefers-reduced-motion: reduce) {
