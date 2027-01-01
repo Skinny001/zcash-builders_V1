@@ -184,9 +184,11 @@ export default function Sidebar({ role = 'student', userName = 'Student', userIn
 
         {/* Logo */}
         <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
-          <ZcashLogo />
+          <span style={{ display: 'flex', filter: 'drop-shadow(0 3px 10px var(--gold-glow))' }}>
+            <ZcashLogo />
+          </span>
           <span style={{ fontFamily: 'var(--serif)', fontSize: '20px', color: 'var(--ink)' }}>
-            Zcash <em style={{ fontStyle: 'italic' }}>Builders</em>
+            Zcash <em style={{ fontStyle: 'italic', color: 'var(--gold)' }}>Builders</em>
           </span>
         </Link>
 
@@ -271,6 +273,16 @@ export default function Sidebar({ role = 'student', userName = 'Student', userIn
             <Link href="/lead-admin" style={{ ...navLinkStyle(isActive('/lead-admin')), color: '#f4b728', borderColor: isActive('/lead-admin') ? 'rgba(244,183,40,0.3)' : 'transparent', background: isActive('/lead-admin') ? 'rgba(244,183,40,0.08)' : 'transparent', marginTop: '8px', borderTop: '1px solid var(--line)', paddingTop: '12px' }}>
               <span style={iconStyle}>{icons.admin}</span>
               Region Dashboard
+            </Link>
+          )}
+
+          {/* Design your Session — organizers compose program formats */}
+          {(role === 'admin' || role === 'admin+student' || role === 'region_lead') && (
+            <Link href="/lead-admin/programs" style={{ ...navLinkStyle(isActive('/lead-admin/programs')), color: 'var(--gold)', borderColor: isActive('/lead-admin/programs') ? 'var(--gold-dim)' : 'transparent', background: isActive('/lead-admin/programs') ? 'var(--gold-faint)' : 'transparent' }}>
+              <span style={iconStyle}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11"/></svg>
+              </span>
+              Design your Session
             </Link>
           )}
         </div>
