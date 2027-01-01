@@ -1,5 +1,15 @@
 import type { Metadata } from 'next'
+import { Instrument_Serif, Inter, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
+
+const serif = Instrument_Serif({
+  weight: '400',
+  style: ['normal', 'italic'],
+  subsets: ['latin'],
+  variable: '--font-serif-face',
+})
+const sans = Inter({ subsets: ['latin'], variable: '--font-sans-face' })
+const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono-face' })
 
 export const metadata: Metadata = {
   title: {
@@ -22,15 +32,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
       <body>{children}</body>
     </html>
   )
