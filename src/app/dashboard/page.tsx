@@ -351,9 +351,10 @@ export default function DashboardPage() {
   const completedLessons = programLessons.filter(l => completedIds.has(l.id)).length
   const overallPct       = totalLessons ? Math.round((completedLessons / totalLessons) * 100) : 0
   const nextLesson       = programLessons.find(l => !completedIds.has(l.id)) ?? null
-  const nextAccent       = 'var(--gold)'
+  const nextSession      = nextLesson
+    ? schedule.find(s => s.modules.some(m => m.lessons.some(l => l.id === nextLesson.id))) ?? null
+    : null
   const lengthLabel      = `${program.length}-${program.unit}`
-  const nextLesson       = ALL_LESSONS.find(l => !completedIds.has(l.id)) ?? null
 
   return (
     <>
@@ -374,16 +375,11 @@ export default function DashboardPage() {
           <div style={{ fontFamily: 'var(--mono)', fontSize: '10px', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: '10px' }}>
             Learning Dashboard
           </div>
-          <h1 style={{ fontFamily: 'var(--serif)', fontSize: 'clamp(26px,3vw,36px)', letterSpacing: '-0.025em', margin: '0 0 8px' }}>
-            {program.name}
-          </h1>
-          <div style={{ fontFamily: 'var(--mono)', fontSize: '11px', color: 'var(--ink-4)' }}>
-            {lengthLabel} · {completedLessons} / {totalLessons} lessons · {submittedLabs} / {programLabs.length} labs submitted · {profile?.xp || 0} XP
           <h1 className="num-display" style={{ fontSize: 'clamp(46px,8vw,88px)', margin: '0 0 10px' }}>
-            {nextLesson ? <>Week {nextLesson.week}<span style={{ color: 'var(--ember)' }}>.</span></> : <>Complete<span style={{ color: 'var(--ember)' }}>.</span></>}
+            {nextSession ? <>{nextSession.label}<span style={{ color: 'var(--ember)' }}>.</span></> : <>Complete<span style={{ color: 'var(--ember)' }}>.</span></>}
           </h1>
           <div style={{ fontFamily: 'var(--mono)', fontSize: '11px', color: 'var(--ink-4)', letterSpacing: '0.02em' }}>
-            8-week journey · {completedLessons} / {totalLessons} lessons · {Object.keys(labSubs).length} / {TOTAL_LABS} labs submitted · {profile?.xp || 0} XP
+            {program.name} · {lengthLabel} · {completedLessons} / {totalLessons} lessons · {submittedLabs} / {programLabs.length} labs submitted · {profile?.xp || 0} XP
           </div>
         </div>
 
@@ -399,7 +395,7 @@ export default function DashboardPage() {
           </div>
           <div className="stat">
             <div className="stat-k"><span className="stat-sq" style={{ background: 'var(--gold-dim)' }} />Labs</div>
-            <div className="stat-v">{Object.keys(labSubs).length} <small>/ {TOTAL_LABS}</small></div>
+            <div className="stat-v">{submittedLabs} <small>/ {programLabs.length}</small></div>
           </div>
           <div className="stat" style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             <div>
@@ -451,11 +447,8 @@ export default function DashboardPage() {
                 {/* Session header */}
                 <button onClick={() => toggleStage(sess.label)} disabled={!published} aria-expanded={isOpen}
                   style={{ display: 'flex', alignItems: 'center', gap: '14px', width: '100%', padding: '16px 20px', background: 'var(--bg-1)', border: 'none', cursor: published ? 'pointer' : 'default', textAlign: 'left' }}>
-                  <div style={{ minWidth: '40px', height: '36px', padding: '0 8px', borderRadius: '9px', background: tint(accent, 10), border: `1px solid ${headStage?.border ?? 'var(--line-2)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--mono)', fontSize: '10px', color: accent, flexShrink: 0 }}>
-                    {sess.label.replace(/[^0-9]/g, '') || String(si + 1)}
-                  </div>
                   <span style={{ flexShrink: 0, lineHeight: 0 }}>
-                    <Crest label={stage.id} size={34} sublabel="" dim={!published} />
+                    <Crest label={sess.label.replace(/[^0-9]/g, '') || String(si + 1)} size={34} sublabel="" dim={!published} />
                   </span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: '15px', fontWeight: 600, color: 'var(--ink-2)', marginBottom: '2px' }}>
