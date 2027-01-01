@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import Sidebar from '@/components/nav/Sidebar'
-import type { Profile } from '@/types'
+import type { ChatMessage, Profile } from '@/types'
 import { achievements as ACHIEVEMENTS, STAGE_META } from '@/lib/design-tokens'
 
 // ── helpers ──────────────────────────────────────────────────
@@ -23,6 +23,18 @@ function xpToLevel(xp: number) {
 }
 
 const CHANNELS = ['general', 'stage-00', 'stage-01', 'stage-02', 'stage-03', 'labs', 'help', 'showcase']
+
+type LeaderboardEntry = Pick<Profile, 'id' | 'name' | 'xp'>
+
+const PROFILE_FIELDS = [
+  { field: 'name',     label: 'Full Name',   ph: 'Amara Okonkwo' },
+  { field: 'username', label: 'Username',    ph: 'amara' },
+  { field: 'country',  label: 'Country',     ph: 'Nigeria' },
+  { field: 'github',   label: 'GitHub',      ph: 'amara-builds' },
+  { field: 'x_handle', label: 'X / Twitter', ph: 'amara_builds' },
+  { field: 'telegram', label: 'Telegram',    ph: '@amara' },
+  { field: 'discord',  label: 'Discord',     ph: 'amara#0001' },
+] as const
 
 // ── badge component ───────────────────────────────────────────
 function AchievementBadge({ id, earned }: { id: string; earned: boolean }) {
@@ -62,9 +74,9 @@ export default function PortalPage() {
   const [loading,       setLoading]       = useState(true)
   const [earnedIds,     setEarnedIds]     = useState<string[]>([])
   const [stageProgress, setStageProgress] = useState<Record<string, number>>({})
-  const [leaderboard,   setLeaderboard]   = useState<any[]>([])
+  const [leaderboard,   setLeaderboard]   = useState<LeaderboardEntry[]>([])
   const [activeChannel, setActiveChannel] = useState('general')
-  const [messages,      setMessages]      = useState<any[]>([])
+  const [messages,      setMessages]      = useState<ChatMessage[]>([])
   const [msgInput,      setMsgInput]      = useState('')
   const [sending,       setSending]       = useState(false)
   const [chatError,     setChatError]     = useState('')
@@ -72,15 +84,6 @@ export default function PortalPage() {
   const [editForm,      setEditForm]      = useState<Partial<Profile>>({})
   const [saving,        setSaving]        = useState(false)
   const chatEndRef = useRef<HTMLDivElement>(null)
-
-  // auth guard
-  useEffect(() => {
-    if (!client) { router.push('/login'); return }
-    client.auth.getSession().then(({ data: { session } }) => {
-      if (!session) { router.push('/login?next=/portal'); return }
-      fetchAll(session.user.id)
-    })
-  }, [])  // eslint-disable-line
 
   async function fetchAll(userId: string) {
     if (!client) return
@@ -99,10 +102,10 @@ export default function PortalPage() {
         .eq('cohort_id', cohortId)
         .order('created_at', { ascending: true })
         .limit(50) : { data: [] }
-    if (achieveRes.data)  setEarnedIds(achieveRes.data.map((a: any) => a.achievement_id))
+    if (achieveRes.data)  setEarnedIds(achieveRes.data.map(a => a.achievement_id))
     if (progressRes.data) {
       const counts: Record<string, number> = {}
-      progressRes.data.filter((r: any) => r.completed).forEach((r: any) => {
+      progressRes.data.filter(r => r.completed).forEach(r => {
         counts[r.stage] = (counts[r.stage] || 0) + 1
       })
       setStageProgress(counts)
@@ -111,6 +114,15 @@ export default function PortalPage() {
     setMessages(msgsRes.data || [])
     setLoading(false)
   }
+
+  // auth guard
+  useEffect(() => {
+    if (!client) { router.push('/login'); return }
+    client.auth.getSession().then(({ data: { session } }) => {
+      if (!session) { router.push('/login?next=/portal'); return }
+      fetchAll(session.user.id)
+    })
+  }, [])  // eslint-disable-line
 
   // realtime chat
   useEffect(() => {
@@ -123,7 +135,7 @@ export default function PortalPage() {
         filter: `cohort_id=eq.${cohortId}`,
       }, payload => {
         if (payload.new.cohort_id === cohortId && payload.new.channel === activeChannel) {
-          setMessages(prev => [...prev, payload.new])
+          setMessages(prev => [...prev, payload.new as ChatMessage])
         }
       })
       .subscribe()
@@ -202,7 +214,7 @@ export default function PortalPage() {
   return (
     <>
       <Sidebar
-        role={(profile?.role as any) || 'student'}
+        role={profile?.role || 'student'}
         userName={profile?.name || 'Builder'}
         userInitial={initials(profile?.name || 'ZB')}
         cohort={profile?.cohort_id || 'Cohort 01'}
@@ -412,7 +424,7 @@ export default function PortalPage() {
                       : <>No messages yet.<br />Be the first to say hi.</>}
                   </span>
                 </div>
-              ) : messages.map((msg: any, i: number) => {
+              ) : messages.map((msg, i) => {
                 const isMe = msg.user_id === profile?.id
                 return (
                   <div key={msg.id || i} style={{ display: 'flex', flexDirection: isMe ? 'row-reverse' : 'row', gap: '8px', alignItems: 'flex-start' }}>
@@ -460,18 +472,10 @@ export default function PortalPage() {
               <button onClick={() => setEditOpen(false)} style={{ background: 'none', border: '1px solid var(--line-2)', color: 'var(--ink-3)', width: '28px', height: '28px', borderRadius: '6px', cursor: 'pointer', fontSize: '14px' }}>✕</button>
             </div>
             <form onSubmit={saveProfile} style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              {[
-                { field: 'name',     label: 'Full Name',   ph: 'Amara Okonkwo' },
-                { field: 'username', label: 'Username',    ph: 'amara' },
-                { field: 'country',  label: 'Country',     ph: 'Nigeria' },
-                { field: 'github',   label: 'GitHub',      ph: 'amara-builds' },
-                { field: 'x_handle', label: 'X / Twitter', ph: 'amara_builds' },
-                { field: 'telegram', label: 'Telegram',    ph: '@amara' },
-                { field: 'discord',  label: 'Discord',     ph: 'amara#0001' },
-              ].map(({ field, label, ph }) => (
+              {PROFILE_FIELDS.map(({ field, label, ph }) => (
                 <div key={field}>
                   <label style={{ fontFamily: 'var(--mono)', fontSize: '10px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ink-4)', display: 'block', marginBottom: '5px' }}>{label}</label>
-                  <input type="text" value={(editForm as any)[field] || ''} onChange={e => setEditForm(p => ({ ...p, [field]: e.target.value }))} placeholder={ph} style={inputStyle}
+                  <input type="text" value={editForm[field] || ''} onChange={e => setEditForm(p => ({ ...p, [field]: e.target.value }))} placeholder={ph} style={inputStyle}
                     onFocus={e => e.target.style.borderColor = 'var(--gold)'}
                     onBlur={e => e.target.style.borderColor = 'var(--line-2)'}
                   />

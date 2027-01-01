@@ -78,7 +78,6 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
   const [marking, setMarking] = useState(false)
   const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' } | null>(null)
   const [stageLessons, setStageLessons] = useState<{ id: string; title: string; completed: boolean }[]>([])
-  const [sidebarOpen, setSidebarOpen] = useState(false)
   const lesson = staticLesson ?? customLesson
   const sanitizedContent = useSyncExternalStore(
     subscribeToNothing,

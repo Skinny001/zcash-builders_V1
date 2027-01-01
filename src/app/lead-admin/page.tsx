@@ -37,7 +37,7 @@ export default function LeadAdminPage() {
   const [applications, setApplications] = useState<Application[]>([])
   const [students, setStudents]       = useState<Profile[]>([])
   const [tab, setTab]                 = useState<Tab>('overview')
-  const [loading, setLoading]         = useState(true)
+  const [loading, setLoading]         = useState(client !== null)
   const [actionLoading, setActionLoading] = useState<string | null>(null)
   const [toast, setToast]             = useState<{ ok: boolean; msg: string } | null>(null)
 
@@ -55,16 +55,14 @@ export default function LeadAdminPage() {
   const [adminNotes, setAdminNotes]   = useState('')
 
   // ── fetch ──────────────────────────────────────────────────────────────────
-  const fetchData = useCallback(async () => {
-    if (!client) { setLoading(false); return }
-    setLoading(true)
-    const { data: { user } } = await client.auth.getUser()
-    if (!user) { setLoading(false); return }
+  const fetchData = useCallback(async (userId: string | undefined) => {
+    if (!client) return
+    if (!userId) { setLoading(false); return }
 
     const { data: profile } = await client
       .from('profiles')
       .select('*')
-      .eq('id', user.id)
+      .eq('id', userId)
       .single()
 
     if (!profile || profile.role !== 'region_lead') {
@@ -77,7 +75,7 @@ export default function LeadAdminPage() {
     const { data: cohortData } = await client
       .from('cohorts')
       .select('*')
-      .eq('region_lead_id', user.id)
+      .eq('region_lead_id', userId)
       .single()
 
     if (cohortData) {
@@ -115,7 +113,16 @@ export default function LeadAdminPage() {
     setLoading(false)
   }, [client])
 
-  useEffect(() => { fetchData() }, [fetchData])
+  useEffect(() => {
+    client?.auth.getUser().then(({ data: { user } }) => fetchData(user?.id))
+  }, [client, fetchData])
+
+  async function refreshData() {
+    if (!client) return
+    setLoading(true)
+    const { data: { user } } = await client.auth.getUser()
+    await fetchData(user?.id)
+  }
 
   // ── accept & enroll ────────────────────────────────────────────────────────
   async function acceptApp(app: Application) {
@@ -133,7 +140,7 @@ export default function LeadAdminPage() {
       showToast(true, data.message)
       setSelectedApp(null)
       setAdminNotes('')
-      await fetchData()
+      await refreshData()
     }
   }
 
@@ -148,7 +155,7 @@ export default function LeadAdminPage() {
     setActionLoading(null)
     showToast(true, 'Application rejected')
     setSelectedApp(null)
-    await fetchData()
+    await refreshData()
   }
 
   // ── save cohort settings ───────────────────────────────────────────────────
@@ -174,7 +181,7 @@ export default function LeadAdminPage() {
       showToast(false, error?.message ?? 'Failed to save')
     } else {
       showToast(true, 'Cohort settings saved')
-      await fetchData()
+      await refreshData()
     }
   }
 
@@ -235,7 +242,7 @@ export default function LeadAdminPage() {
 
       {/* no cohort yet */}
       {!cohort ? (
-        <NoCohortSetup me={me} client={client} onCreated={fetchData} />
+        <NoCohortSetup client={client} onCreated={refreshData} />
       ) : (
         <div className="max-w-6xl mx-auto px-4 py-8">
           {/* stats strip */}
@@ -619,9 +626,8 @@ export default function LeadAdminPage() {
 
 // ─── NoCohortSetup — shown when region lead has no cohort yet ─────────────────
 function NoCohortSetup({
-  me, client, onCreated
+  client, onCreated
 }: {
-  me: Profile
   client: ReturnType<typeof createClient>
   onCreated: () => void
 }) {
