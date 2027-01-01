@@ -27,6 +27,7 @@ import { QuickstartTabs } from '@/components/landing/QuickstartTabs'
 import { RevealOnScroll } from '@/components/landing/RevealOnScroll'
 import { ScrollProgress } from '@/components/landing/ScrollProgress'
 import { highlight, type SnippetLang } from '@/components/landing/highlight'
+import { QUICK_STARTS } from '@/lib/quick-starts/guides'
 import styles from '@/components/landing/landing.module.css'
 
 // ─── Programme facts that are not in the curriculum outline ──────────────────
@@ -76,11 +77,35 @@ export const metadata: Metadata = {
 
 // ─── Copy ────────────────────────────────────────────────────────────────────
 const NAV_SECTIONS: NavSection[] = [
+  { id: 'quickstart', label: 'Quick Starts', href: '/quick-starts' },
   { id: 'infra', label: 'Infrastructure' },
   { id: 'programme', label: 'Programme' },
-  { id: 'quickstart', label: 'Quickstart' },
   { id: 'outcomes', label: 'Labs' },
   { id: 'faq', label: 'FAQ' },
+]
+
+// The three ways to take part, from lowest to highest commitment.
+const TIERS: { title: string; who: string; body: string; join: string; link?: { href: string; text: string } }[] = [
+  {
+    title: 'Quick Starts',
+    who: 'For anyone',
+    body: 'Short guides that get you building with Zcash on your own machine, at your own pace.',
+    join: 'Open to everyone. No account or application.',
+    link: { href: '/quick-starts', text: 'Try a Quick Start' },
+  },
+  {
+    title: 'Global Cohort',
+    who: 'For committed learners',
+    body: 'The full course, with lessons, labs and mentor review, alongside other builders.',
+    join: 'Apply, get reviewed, then start learning.',
+    link: { href: '/apply', text: 'Apply to the cohort' },
+  },
+  {
+    title: 'Regional Workshops',
+    who: 'For local communities',
+    body: 'Sessions run by a regional lead on selected courses, from two days to six weeks.',
+    join: 'Hosted by a regional lead, who will tell you how to join.',
+  },
 ]
 
 const MARQUEE = [
@@ -215,7 +240,7 @@ const INFRA: InfraCard[] = [
       <>
         Zebra and Zallet packaged with Docker Compose, with Zaino behind an optional{' '}
         {code('indexer')} profile. It runs on mainnet, on testnet, or as a local regtest network
-        that needs no sync — the one the <a href="#quickstart" className={styles.textLink}>quickstart</a> uses.
+        that needs no sync. <a href="#z3-stack" className={styles.textLink}>See the commands</a>.
       </>
     ),
     endpoint: {
@@ -473,7 +498,7 @@ const FAQ: FaqItem[] = [
     answer: (
       <>
         Yes. Everything under Developer Infrastructure is open source or community-run and free for
-        any developer to use, the quickstart on this page works on any machine with Docker, and the
+        any developer to use, the <Link href="/quick-starts" className={styles.textLink}>Quick Starts</Link> need no account, and the
         curriculum outline is public on the <Link href="/learn" className={styles.textLink}>curriculum page</Link>.
         The cohort adds structure, mentor review of your labs, and a group of peers building
         alongside you.
@@ -550,6 +575,9 @@ export default function HomePage() {
               Apply to {COHORT_NAME}
               <Arrow />
             </Link>
+            <Link href="/quick-starts" className={`btn ${styles.btnLg} ${styles.btnSecondary}`}>
+              Try a Quick Start
+            </Link>
             <Link href="/learn" className={`btn ${styles.btnLg} ${styles.btnSecondary}`}>
               View curriculum
             </Link>
@@ -568,10 +596,35 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ── 01 · Developer infrastructure ── */}
-        <section className={styles.section} id="infra" aria-labelledby="infra-title">
+        {/* ── 01 · Ways to take part ── */}
+        <section className={styles.section} id="join" aria-labelledby="join-title">
           <SectionHead
             num="01"
+            meta={<>Take<br /> Part</>}
+            title={<span id="join-title">Three ways <em>in.</em></span>}
+          >
+            Try a guide today, commit to the full course, or learn with your local community.
+          </SectionHead>
+
+          <ul className={styles.tiers}>
+            {TIERS.map(tier => (
+              <li key={tier.title} className={styles.tier}>
+                <p className={styles.tierWho}>{tier.who}</p>
+                <h3 className={styles.tierTitle}>{tier.title}</h3>
+                <p className={styles.tierBody}>{tier.body}</p>
+                <p className={styles.tierJoin}>{tier.join}</p>
+                {tier.link && (
+                  <Link href={tier.link.href} className={styles.textLink}>{tier.link.text}</Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* ── 02 · Developer infrastructure ── */}
+        <section className={styles.section} id="infra" aria-labelledby="infra-title">
+          <SectionHead
+            num="02"
             meta={<>Developer<br /> Infrastructure</>}
             title={<span id="infra-title">Start building <em>today.</em></span>}
           >
@@ -620,10 +673,10 @@ export default function HomePage() {
           </ul>
         </section>
 
-        {/* ── 02 · Programme ── */}
+        {/* ── 03 · Programme ── */}
         <section className={styles.section} id="programme" aria-labelledby="programme-title">
           <SectionHead
-            num="02"
+            num="03"
             meta={<>The<br /> Programme</>}
             title={<span id="programme-title">From first principles to <em>first pull request.</em></span>}
           >
@@ -708,17 +761,35 @@ export default function HomePage() {
           </p>
         </section>
 
-        {/* ── 03 · Quickstart ── */}
+        {/* ── 04 · Quick Starts ── */}
         <section className={styles.section} id="quickstart" aria-labelledby="quickstart-title">
           <SectionHead
-            num="03"
-            meta={<>Quickstart<br /> Run locally</>}
-            title={<span id="quickstart-title">A full Zcash stack on your machine, <em>in minutes.</em></span>}
+            num="04"
+            meta={<>Quick<br /> Starts</>}
+            title={<span id="quickstart-title">From nothing to a shielded payment, <em>on your machine.</em></span>}
           >
+            Short guides you can follow right now, with no account. They run on a private local
+            network, so there is nothing to sync and no real money involved.
+          </SectionHead>
+
+          <ol className={styles.guides}>
+            {QUICK_STARTS.map(guide => (
+              <li key={guide.slug}>
+                <Link href={`/quick-starts/${guide.slug}`} className={styles.guideLink}>
+                  <h3 className={styles.guideTitle}>{guide.title}</h3>
+                  <p className={styles.guideSummary}>{guide.summary}</p>
+                  <p className={styles.guideMeta}>About {guide.minutes} minutes</p>
+                </Link>
+              </li>
+            ))}
+          </ol>
+
+          <h3 id="z3-stack" className={styles.stackTitle}>Want the full node stack?</h3>
+          <p className={styles.stackDesc}>
             Z3 runs Zebra and Zallet together on a local regtest network: blocks on demand, no
             peers, nothing to sync. Add Zaino for a light-client gRPC endpoint, then query it from
             TypeScript or Python.
-          </SectionHead>
+          </p>
 
           <QuickstartTabs title="z3 regtest — quickstart" tabs={QUICKSTART_TABS} />
 
@@ -733,10 +804,10 @@ export default function HomePage() {
           </p>
         </section>
 
-        {/* ── 04 · Outcomes ── */}
+        {/* ── 05 · Outcomes ── */}
         <section className={styles.section} id="outcomes" aria-labelledby="outcomes-title">
           <SectionHead
-            num="04"
+            num="05"
             meta={<>Programme<br /> Outcomes</>}
             title={<span id="outcomes-title">What you will <em>have built.</em></span>}
           >
@@ -766,10 +837,10 @@ export default function HomePage() {
           </ol>
         </section>
 
-        {/* ── 05 · FAQ ── */}
+        {/* ── 06 · FAQ ── */}
         <section className={styles.section} id="faq" aria-labelledby="faq-title">
           <SectionHead
-            num="05"
+            num="06"
             meta={<>Questions &amp;<br /> Answers</>}
             title={<span id="faq-title">Common <em>questions.</em></span>}
           >
@@ -815,6 +886,7 @@ export default function HomePage() {
         <div className={styles.footerBottom}>
           <span>© 2026 · Zcash Builders · Community-run</span>
           <ul className={styles.footerLinks}>
+            <li><Link href="/quick-starts">Quick Starts</Link></li>
             <li><Link href="/learn">Curriculum</Link></li>
             <li><Link href="/apply">Apply</Link></li>
             <li><Link href="/login">Sign in</Link></li>

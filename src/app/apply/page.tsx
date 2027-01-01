@@ -266,6 +266,9 @@ export default function ApplyPage() {
             <Link href="/application-status" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '11px 20px', background: 'var(--gold)', color: '#000', fontWeight: 600, fontSize: '13px', borderRadius: '8px', minHeight: '44px' }}>
               Check application status
             </Link>
+            <Link href="/quick-starts" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '11px 20px', border: '1px solid var(--line-2)', color: 'var(--ink-3)', fontSize: '13px', borderRadius: '8px', minHeight: '44px' }}>
+              Try a Quick Start
+            </Link>
             <Link href="/learn" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '11px 20px', border: '1px solid var(--line-2)', color: 'var(--ink-3)', fontSize: '13px', borderRadius: '8px', minHeight: '44px' }}>
               Browse curriculum
             </Link>

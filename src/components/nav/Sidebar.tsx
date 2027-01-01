@@ -40,6 +40,11 @@ const icons = {
       <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
     </svg>
   ),
+  quickStarts: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
+    </svg>
+  ),
   community: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
       <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
@@ -253,6 +258,12 @@ export default function Sidebar({ role = 'student', userName = 'Student', userIn
               </Link>
             </div>
           )}
+
+          {/* Quick Starts — public guides, open to everyone */}
+          <Link href="/quick-starts" style={navLinkStyle(isActive('/quick-starts'))}>
+            <span style={iconStyle}>{icons.quickStarts}</span>
+            Quick Starts
+          </Link>
 
           {/* Community */}
           <Link href="/portal#community" style={navLinkStyle(false)}>

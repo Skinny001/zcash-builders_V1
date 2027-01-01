@@ -5,6 +5,7 @@ export const dynamic = 'force-dynamic'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import { QuickStartsPrompt } from '@/components/quick-starts/QuickStartsPrompt'
 
 type ApplicationStatus = 'pending' | 'accepted' | 'waitlisted' | 'rejected'
 
@@ -135,6 +136,9 @@ export default function ApplicationStatusPage() {
             </div>
           )}
         </div>
+
+        {/* Waiting, waitlisted, rejected or no application: the guides are still open. */}
+        {!loading && !error && signedIn && status !== 'accepted' && <QuickStartsPrompt />}
 
         <Link href="/apply" style={{ color: 'var(--ink-4)', fontSize: '12px', textAlign: 'center' }}>Back to applications</Link>
       </section>

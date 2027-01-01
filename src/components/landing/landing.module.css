@@ -505,6 +505,33 @@
   text-decoration-color: var(--gold);
 }
 
+/* ── Ways to take part ───────────────────────────────────────── */
+.tiers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-10);
+  list-style: none;
+}
+.tier {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: var(--sp-6);
+  border-top: 1px solid var(--line-3);
+}
+.tierWho { font-size: 14px; color: var(--ink-3); }
+.tierTitle {
+  margin: var(--sp-2) 0 var(--sp-4);
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+.tierBody,
+.tierJoin { font-size: 15px; line-height: 1.65; color: var(--ink-2); }
+.tierJoin { margin: var(--sp-3) 0 var(--sp-4); color: var(--ink-3); }
+.tier .textLink { display: inline-flex; align-items: center; min-height: var(--touch-min); margin-top: auto; }
+
 /* ── Infrastructure ──────────────────────────────────────────── */
 .infraGrid {
   display: grid;
@@ -892,6 +919,33 @@ a.infraEndpointText:hover {
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.5);
+}
+.guides { border-top: 1px solid var(--line-2); list-style: none; }
+.guides li { border-bottom: 1px solid var(--line-2); }
+.guideLink {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 120px;
+  gap: var(--sp-2) var(--sp-8);
+  align-items: baseline;
+  padding: var(--sp-6) 0;
+}
+.guideTitle {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.2;
+  transition: color 0.2s;
+}
+.guideLink:hover .guideTitle { color: var(--gold); }
+.guideSummary { font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+.guideMeta { justify-self: end; font-size: 13px; color: var(--ink-3); white-space: nowrap; }
+.stackTitle { margin-top: 88px; scroll-margin-top: calc(var(--nav-h) + 20px); font-family: var(--serif); font-size: 28px; font-weight: 400; }
+.stackDesc {
+  max-width: 62ch;
+  margin: var(--sp-3) 0 var(--sp-8);
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-3);
 }
 .quickstartHead {
   display: flex;
@@ -1374,6 +1428,13 @@ a.infraEndpointText:hover {
 
 /* ── Mobile ──────────────────────────────────────────────────── */
 @media (max-width: 720px) {
+  .tiers,
+  .guideLink {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guideMeta {
+    justify-self: start;
+  }
   .infraGrid {
     grid-template-columns: 1fr;
   }
