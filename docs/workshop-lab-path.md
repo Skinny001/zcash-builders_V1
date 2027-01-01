@@ -1,7 +1,10 @@
 # Workshop lab path — create-zcash-app
 
-> Status: supported stack **pinned to `create-zcash-app` / `zcash-dev` 0.1.0-alpha.9**
-> (current release as of 2026-12-17). Resolves issue #6. Source of truth:
+> Status: supported stack **pinned to `create-zcash-app` / `zcash-dev` 0.1.0-alpha.12**
+> (current release as of 2027-01-01). Updated from alpha.9 using the alpha.12
+> release docs. **All five checkpoints were re-run on 2027-01-01** (macOS on Apple
+> silicon, Node.js 22, pnpm 10), not yet on a clean machine.
+> Resolves issue #6. Source of truth:
 > [Ultra-Tech-code/create-zcash-app](https://github.com/Ultra-Tech-code/create-zcash-app)
 > — `docs/src/ch02-quickstart.md`, `CHANGELOG.md`, `KNOWN_ISSUES.md`.
 
@@ -11,9 +14,8 @@ regtest devnet** — no real or testnet funds — and the evidence each learner
 submits is listed per checkpoint.
 
 The path uses the **`zcash-dev` CLI**, not the raw `@zcash-app/sdk` function
-signatures. That is deliberate: two SDK-level signatures are still unresolved
-(see *Open questions* below), and the CLI gives a stable, scriptable surface
-that avoids them while exercising the same engine.
+signatures. That is deliberate: the CLI gives beginners a stable, scriptable
+surface while exercising the same engine (see *SDK signatures* below).
 
 ---
 
@@ -21,15 +23,15 @@ that avoids them while exercising the same engine.
 
 | Piece | Pin |
 | --- | --- |
-| Scaffolder / CLI | `create-zcash-app` + `zcash-dev` **0.1.0-alpha.9** |
-| SDK | `@zcash-app/sdk` + `@zcash-app/core` **0.1.0-alpha.9** (native napi-rs core) |
-| Wallet DB | `zcash_client_sqlite` 0.23.0 |
-| Local node | Zebra **7.3.0** + lightwalletd, via Docker Compose (regtest/local only) |
-| Network for labs | **regtest** (NU6.3 + NU7 active from block 2) |
+| Scaffolder / CLI | `create-zcash-app` + `zcash-dev` **0.1.0-alpha.12** |
+| SDK | `@zcash-app/sdk` + `@zcash-app/core` **0.1.0-alpha.12** (native napi-rs core) |
+| Wallet DB | `zcash_client_sqlite` 0.24.0 |
+| Local node | Zebra **8.0.0** + lightwalletd **0.7.0**, via Docker Compose (regtest/local only) |
+| Network for labs | **regtest** (NU6.3 + NU7 active from block 2, NU8 from block 5) |
 | Runtime | Node.js v20 or v22 LTS · pnpm v9 or v11 · Docker + Docker Compose |
 
-> The Zebra 7.3.0 pin is for regtest/local stacks only — it is **not** a mainnet
-> node recommendation (the mainnet Zebra 7.x support window has ended). Pin the
+> The Zebra 8.0.0 pin is for regtest/local stacks only — it is **not** a mainnet
+> node recommendation. Pin the
 > version in each cohort and re-run this path on any SDK bump before a workshop
 > (see the create-zcash-app version contract in the V3 spec).
 
@@ -54,7 +56,7 @@ submits on the platform.
 ### Checkpoint 1 — Setup
 
 ```bash
-npx create-zcash-app my-shielded-app --network regtest --regtest-stack lightwalletd --key-source generate
+npx create-zcash-app@0.1.0-alpha.12 my-shielded-app --network regtest --regtest-stack lightwalletd --key-source generate
 cd my-shielded-app
 pnpm install
 npx zcash-dev regtest up --stack lightwalletd
@@ -66,11 +68,11 @@ Verify:
 
 ```bash
 docker ps --format '{{.Names}} {{.Image}}'
-# zcash-regtest-lightwalletd-zebra-1  zfnd/zebra:7.3.0
-# zcash-regtest-lightwalletd-lightwalletd-1  electriccoinco/lightwalletd
+# zcash-regtest-lightwalletd-zebra-1  zfnd/zebra:8.0.0
+# zcash-regtest-lightwalletd-lightwalletd-1  electriccoinco/lightwalletd:v0.7.0
 ```
 
-**Evidence:** the `docker ps` line showing `zfnd/zebra:7.3.0` running.
+**Evidence:** the `docker ps` line showing `zfnd/zebra:8.0.0` running.
 
 ### Checkpoint 2 — Identity
 
@@ -101,7 +103,7 @@ npx zcash-dev mine 1
 ```text
 ✅ Funded successfully via LIGHTWALLETD stack!
 Amount:    5.0 ZEC (500000000 zatoshis)
-Txid:      f82252b1…
+Txid:      d8296caf…
 ```
 
 **Evidence:** the funding **txid**.
@@ -133,7 +135,7 @@ npx zcash-dev send --to <RECIPIENT_UA> --amount 0.1 --memo "Coffee payment"
 
 ```text
 === Transaction Dry Run ===
-Fee:    0.00010000 ZEC (10000 zatoshis) [estimated (ZIP-317, 2 outputs assumed)]
+Fee:    0.00002000 ZEC (2000 zatoshis) [estimated (ZIP-317, 2 outputs assumed)]
 Status: DRY RUN ONLY — transaction was NOT broadcast.
 ```
 
@@ -147,22 +149,25 @@ npx zcash-dev balance
 
 ```text
 ✅ Transaction broadcast successfully!
-Txid:   3825ae0c…
-Fee:    0.00010000 ZEC (10000 zatoshis)
+Txid:   03bc3bbb…
+Fee:    0.00002000 ZEC (2000 zatoshis)
 ```
 
-**Evidence:** the broadcast **txid** and the post-send balance (`4.99990000 ZEC`).
+**Evidence:** the broadcast **txid** and the post-send balance: 5 ZEC minus
+the fee, and minus 0.1 if the recipient is someone else.
+
+> The fee was 0.00002 ZEC when this path was re-run on alpha.12. Since alpha.10 it
+> depends on the network and block height, so yours may differ. The dry run does
+> not check the recipient address or the balance.
 
 ---
 
 ## 4. Testnet and mainnet — current limitations
 
-**Do not run the send checkpoint on public testnet right now.** NU8 (v7
-transactions) is not yet supported by the SDK, and NU8 is already active on
-public testnet (and activates on mainnet at block 3,685,000, ~2026-12-17
-03:22 UTC). On any NU8-active network, **`send()` and the chain-identity check
-fail closed with a consensus-branch error**; only sync and read-only use work.
-Until the SDK ships NU8 support, the send path is **regtest-only**.
+**Keep the send checkpoint on regtest.** NU8 is supported since alpha.10, and
+sending under NU8 is verified on regtest. Broadcasting an NU8 transaction on
+public testnet or mainnet is still **untested** by the SDK maintainers, so do not
+teach it as working. Mainnet stays out of scope.
 
 Other limits to state plainly in the workshop:
 
@@ -196,24 +201,18 @@ so rather than imply they work:
 
 ---
 
-## 6. Open questions for the SDK maintainers (do not teach yet)
+## 6. SDK signatures (resolved in alpha.11)
 
-Per issue #6, two `@zcash-app/sdk` signatures are unresolved and must be
-confirmed with the maintainers (BlackAdam / Skinny) **before** any lesson
-teaches them directly. Both are still present at alpha.9 (`packages/sdk/src/send.ts`):
+Issue #6 raised two questions about `@zcash-app/sdk`. Both now have an answer:
 
-1. **Amount type — `amount: bigint | number`.** Teaching material needs one
-   rule: are amounts zatoshis as `bigint`, ZEC as `number`, or both accepted
-   with a documented coercion? Mixed types invite rounding bugs. Until settled,
-   the workshop uses the CLI's `--amount <ZEC decimal>`, which is unambiguous.
-2. **`spendingKeyBytes` custody.** `send()` accepts an optional
-   `spendingKeyBytes?: Buffer` spend path alongside a wallet handle. Handing a
-   raw spending key to a function is a custody footgun for beginners; the
-   workshop must not demonstrate it until the maintainers confirm the intended,
-   safe calling convention. The CLI keeps the key in `.env.local` and never
-   exposes this parameter.
+1. **Amount type.** `send()` always takes **zatoshis**, as a `bigint` (preferred)
+   or a safe-integer `number`. Use `zecToZatoshis("1.5")` to convert from ZEC.
+   Anything else throws `InvalidAmountError`.
+2. **Key handling.** Pass `from: account`. `spendingKeyBytes` still exists but is
+   documented as advanced; do not use it in lessons.
 
-Until both are resolved, lessons teach the **`zcash-dev` CLI** surface only.
+Lessons still teach the **`zcash-dev` CLI** by default. Its `--amount` takes ZEC,
+unlike the SDK, so point out the difference before showing SDK code.
 
 ---
 
@@ -225,5 +224,5 @@ Until both are resolved, lessons teach the **`zcash-dev` CLI** surface only.
   **funding txid, the confirmed-balance block, and the broadcast txid** from
   checkpoints 3–5, plus their repo link. These are reproducible on any grader's
   regtest.
-- Pin alpha.9 in the cohort and re-run this whole path on any SDK bump before
+- Pin alpha.12 in the cohort and re-run this whole path on any SDK bump before
   the workshop opens (freeze window from the version contract).
