@@ -30,9 +30,9 @@
   --blue-dim:     rgba(99,180,255,0.3);
   --overlay:      rgba(0,0,0,0.7);
   --purple:       #c084fc;
-  --serif: "Instrument Serif","Times New Roman",serif;
-  --sans:  "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  --mono:  "JetBrains Mono",ui-monospace,"Cascadia Code",monospace;
+  --serif: var(--font-serif-face,"Instrument Serif"),"Times New Roman",serif;
+  --sans:  var(--font-sans-face,"Inter"),-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:  var(--font-mono-face,"JetBrains Mono"),ui-monospace,"Cascadia Code",monospace;
   --stage-00: #8a8a8a;  --stage-00-b: #252525;
   --stage-01: #f4b728;  --stage-01-b: #b8862a;
   --stage-02: #63b4ff;  --stage-02-b: rgba(99,180,255,0.25);
