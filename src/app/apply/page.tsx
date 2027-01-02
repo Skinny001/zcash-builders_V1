@@ -7,6 +7,8 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { TurnstileChallenge } from '@/components/TurnstileChallenge'
 import { REGION_LABELS, type Region } from '@/types'
+import { accessRule, plural } from '@/lib/curriculum/pace'
+import { DEFAULT_PROGRAM_ID, PROGRAM_PRESET_MAP } from '@/lib/curriculum/programs'
 
 const ZcashLogo = () => (
   <svg width="32" height="32" viewBox="0 0 1080 1080" xmlns="http://www.w3.org/2000/svg">
@@ -37,6 +39,15 @@ interface PublicCohort {
   name: string
   region: string | null
   description: string | null
+  program_id?: string | null
+  progress_window_days?: number | null
+}
+
+// How long the cohort runs, such as "8 weeks". Visitors cannot read an
+// organizer's own programs, so for those the length is unknown here.
+function cohortLength(cohort: PublicCohort) {
+  const program = PROGRAM_PRESET_MAP.get(cohort.program_id ?? DEFAULT_PROGRAM_ID)
+  return program ? plural(program.length, program.unit) : null
 }
 
 function regionName(region: string | null) {
@@ -49,7 +60,8 @@ async function fetchOpenCohorts(): Promise<{ cohorts: PublicCohort[]; error: str
 
   const { data, error } = await client
     .from('cohorts')
-    .select('id, name, region, description')
+    // Everything, so the form still opens if the database is one release behind.
+    .select('*')
     .eq('is_public', true)
     .eq('status', 'open')
     .order('name')
@@ -248,6 +260,10 @@ export default function ApplyPage() {
     marginBottom: '6px',
   }
 
+  const selected = cohorts.find(cohort => cohort.id === selectedCohortId)
+  const length = selected && cohortLength(selected)
+  const rule = accessRule(selected?.progress_window_days)
+
   // Success state
   if (submitted) {
     return (
@@ -301,7 +317,7 @@ export default function ApplyPage() {
             Apply to Zcash <em style={{ fontStyle: 'italic', color: 'var(--gold)' }}>Builders</em>
           </h1>
           <p style={{ fontSize: '14px', color: 'var(--ink-3)', lineHeight: 1.7 }}>
-            8 weeks · Free · Fully remote. We welcome developers at all levels — you don&apos;t need blockchain experience, just programming experience and genuine curiosity about privacy technology.
+            {length ? `${length} · ` : ''}Free · Fully remote. We welcome developers at all levels — you don&apos;t need blockchain experience, just programming experience and genuine curiosity about privacy technology.
           </p>
         </div>
 
@@ -310,7 +326,10 @@ export default function ApplyPage() {
           <div style={{ fontFamily: 'var(--mono)', fontSize: '10px', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ink-4)' }}>Before you apply</div>
           <div style={{ fontSize: '13px', color: 'var(--ink-2)', lineHeight: 1.7 }}>
             ✓ &nbsp;Some programming experience (any language)<br/>
-            ✓ &nbsp;About 5 hours per week for 8 weeks<br/>
+            {length?.includes('day')
+              ? <>✓ &nbsp;Time to take part on all {length}</>
+              : <>✓ &nbsp;About 5 hours per week{length ? ` for ${length}` : ''}</>}<br/>
+            {rule && <>✓ &nbsp;{rule}<br/></>}
             ✓ &nbsp;A GitHub account<br/>
             ✓ &nbsp;No real ZEC required — final project demos run on testnet or local regtest
           </div>

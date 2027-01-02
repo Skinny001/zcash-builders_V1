@@ -10,7 +10,9 @@ import Sidebar from '@/components/nav/Sidebar'
 import { QuickStartsPrompt } from '@/components/quick-starts/QuickStartsPrompt'
 import type { ChatMessage, Profile } from '@/types'
 import { achievements as ACHIEVEMENTS, STAGE_META } from '@/lib/design-tokens'
-import { fetchCohortProgram, type CohortProgram } from '@/lib/curriculum/cohort-program'
+import { fetchAccess, fetchCohortProgram, runsCohort, type CohortProgram } from '@/lib/curriculum/cohort-program'
+import type { Access } from '@/lib/curriculum/pace'
+import LearnerStatus from '@/components/learn/LearnerStatus'
 
 // ── helpers ──────────────────────────────────────────────────
 function initials(name: string) {
@@ -84,7 +86,7 @@ export default function PortalPage() {
   const [msgInput,      setMsgInput]      = useState('')
   const [sending,       setSending]       = useState(false)
   const [chatError,     setChatError]     = useState('')
-  const [accessEnded,   setAccessEnded]   = useState(false)
+  const [access,        setAccess]        = useState<Access | null>(null)
   const [editOpen,      setEditOpen]      = useState(false)
   const [editForm,      setEditForm]      = useState<Partial<Profile>>({})
   const [saving,        setSaving]        = useState(false)
@@ -96,13 +98,12 @@ export default function PortalPage() {
     const cohortId = profileRes.data?.cohort_id
     if (profileRes.data) { setProfile(profileRes.data); setEditForm(profileRes.data) }
 
-    const [achieveRes, progressRes, labRes, loaded, leaderRes, openRes] = await Promise.all([
+    const [achieveRes, progressRes, labRes, loaded, leaderRes] = await Promise.all([
       client.from('achievements').select('achievement_id').eq('user_id', userId),
       client.from('lesson_progress').select('lesson_id').eq('user_id', userId).eq('completed', true),
       client.from('lab_submissions').select('lab_id').eq('user_id', userId),
       fetchCohortProgram(client, cohortId),
       client.from('profiles').select('id, name, xp').order('xp', { ascending: false }).limit(10),
-      client.rpc('my_open_cohort'),
     ])
     const msgsRes = cohortId ? await client.from('chat_messages')
         .select('*, profiles(name)')
@@ -116,7 +117,7 @@ export default function PortalPage() {
     setSubmittedLabs(new Set((labRes.data ?? []).map(r => r.lab_id as string)))
     if (leaderRes.data)  setLeaderboard(leaderRes.data)
     setMessages(msgsRes.data || [])
-    setAccessEnded(!!cohortId && !openRes.error && !openRes.data)
+    if (profileRes.data) setAccess(await fetchAccess(client, profileRes.data, loaded.leadId))
     setLoading(false)
   }
 
@@ -209,6 +210,7 @@ export default function PortalPage() {
     </div>
   )
 
+  const accessEnded = !!access?.ended
   const lvl = xpToLevel(profile?.xp || 0)
   // Everything is counted from the cohort's program, like the dashboard.
   const lessons          = course?.lessons ?? []
@@ -255,6 +257,10 @@ export default function PortalPage() {
             {/* Not in a cohort yet: point to the open guides */}
             {profile && !profile.cohort_id && (
               <div style={{ marginBottom: '20px' }}><QuickStartsPrompt /></div>
+            )}
+
+            {profile?.cohort_id && course && access && !runsCohort(profile, course.leadId) && (
+              <LearnerStatus course={course} access={access} completedIds={completedIds} showNext />
             )}
 
             {/* Profile card */}

@@ -5,6 +5,7 @@ export const dynamic = 'force-dynamic'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import { accessRule } from '@/lib/curriculum/pace'
 import { QuickStartsPrompt } from '@/components/quick-starts/QuickStartsPrompt'
 
 type ApplicationStatus = 'pending' | 'accepted' | 'waitlisted' | 'rejected'
@@ -36,6 +37,7 @@ export default function ApplicationStatusPage() {
   const [loading, setLoading] = useState(true)
   const [signedIn, setSignedIn] = useState(false)
   const [status, setStatus] = useState<ApplicationStatus | null>(null)
+  const [cohort, setCohort] = useState<{ name: string; progress_window_days: number | null } | null>(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -71,6 +73,14 @@ export default function ApplicationStatusPage() {
         setError('We could not load your application status. Please try again later.')
       } else if (typeof data === 'string' && data in statusCopy) {
         setStatus(data as ApplicationStatus)
+        if (data === 'accepted') {
+          const { data: profile } = await client.from('profiles').select('cohort_id').eq('id', session.user.id).maybeSingle()
+          const { data: joined } = profile?.cohort_id
+            ? await client.from('cohorts').select('name, progress_window_days').eq('id', profile.cohort_id).maybeSingle()
+            : { data: null }
+          if (!active) return
+          setCohort(joined)
+        }
       }
       setLoading(false)
     }
@@ -120,9 +130,12 @@ export default function ApplicationStatusPage() {
           ) : status ? (
             <div aria-live="polite" style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
               <div>
-                <div style={{ fontFamily: 'var(--mono)', fontSize: '10px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ink-4)', marginBottom: '6px' }}>Cohort 01</div>
+                <div style={{ fontFamily: 'var(--mono)', fontSize: '10px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ink-4)', marginBottom: '6px' }}>{cohort?.name ?? 'Your application'}</div>
                 <h2 style={{ fontFamily: 'var(--serif)', fontSize: '24px', color: statusCopy[status].color, marginBottom: '6px' }}>{statusCopy[status].title}</h2>
                 <p style={{ fontSize: '13px', color: 'var(--ink-2)', lineHeight: 1.6 }}>{statusCopy[status].message}</p>
+                {status === 'accepted' && accessRule(cohort?.progress_window_days) && (
+                  <p style={{ fontSize: '13px', color: 'var(--ink-2)', lineHeight: 1.6, marginTop: '8px' }}>{accessRule(cohort?.progress_window_days)}</p>
+                )}
               </div>
               <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                 {status === 'accepted' && <Link href="/portal" style={{ ...actionStyle, background: 'var(--gold)', color: '#000' }}>Open learner portal</Link>}
