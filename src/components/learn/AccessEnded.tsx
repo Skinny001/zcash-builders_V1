@@ -43,7 +43,7 @@ export default async function AccessEnded({ client, profile }: {
             ))}
           </dl>
           <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '12px' }}>
-            <Link href="/apply" className="btn btn-primary">Apply again</Link>
+            <Link href={`/apply?cohort=${encodeURIComponent(profile.cohort_id ?? '')}`} className="btn btn-primary">Apply again</Link>
             <Link href="/quick-starts" className="btn btn-ghost">Quick Starts</Link>
           </div>
         </section>

@@ -34,7 +34,7 @@ export default function LearnerStatus({ course, access, completedIds, showNext =
         <div style={text}>
           You did not complete a new lesson in time. Your {plural(done, 'completed lesson')} and your XP are saved. To continue, apply again.
         </div>
-        <Link href="/apply" className="btn btn-primary" style={{ marginTop: '14px' }}>Apply again</Link>
+        <Link href={`/apply?cohort=${encodeURIComponent(course.cohortId ?? '')}`} className="btn btn-primary" style={{ marginTop: '14px' }}>Apply again</Link>
       </section>
     )
   }

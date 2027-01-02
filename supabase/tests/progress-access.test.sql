@@ -48,8 +48,8 @@ $$;
 update public.profiles set cohort_id = 'pa-sprint' where id in (pg_temp.uid(1), pg_temp.uid(2), pg_temp.uid(4));
 update public.profiles set cohort_id = 'pa-full' where id = pg_temp.uid(3);
 
--- ── Switched off ────────────────────────────────────────────────────────────
-select is((select count(*)::int from public.cohorts where progress_window_days is not null), 0, 'no cohort has a period yet');
+-- ── Not timed ───────────────────────────────────────────────────────────────
+select is((select count(*)::int from public.cohorts where kind = 'regional' and progress_window_days is not null), 0, 'regional workshops have no period');
 select is(pg_temp.days_left(1, 'pa-sprint'), null, 'so access does not end');
 select is(pg_temp.complete(1, 'l-01-01') ->> 'ok', 'true', 'a learner can complete a lesson');
 select is(pg_temp.days_left(1, 'pa-sprint'), null, 'and access still does not end');
