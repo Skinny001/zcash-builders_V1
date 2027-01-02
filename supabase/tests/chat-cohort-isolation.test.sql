@@ -10,11 +10,10 @@ insert into public.cohorts (id, name)
 values ('chat-test-a', 'Chat test A'), ('chat-test-b', 'Chat test B');
 
 insert into auth.users (
-  id, instance_id, aud, role, email, encrypted_password,
-  email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+  id, instance_id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at
 ) values
-  ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'chat-a@example.invalid', '', now(), '{}', '{}', now(), now()),
-  ('10000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'chat-b@example.invalid', '', now(), '{}', '{}', now(), now());
+  ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'chat-a@example.invalid', '{}', '{}', now(), now()),
+  ('10000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'chat-b@example.invalid', '{}', '{}', now(), now());
 
 update public.profiles set cohort_id = 'chat-test-a'
 where id = '10000000-0000-0000-0000-000000000001';
@@ -37,12 +36,12 @@ select lives_ok(
 select throws_ok(
   $$insert into public.chat_messages (user_id, cohort_id, channel, content)
     values (auth.uid(), 'chat-test-b', 'general', 'cross-cohort post')$$,
-  '42501', 'cohort A user cannot post to cohort B'
+  '42501', null, 'cohort A user cannot post to cohort B'
 );
 select throws_ok(
   $$insert into public.chat_messages (user_id, cohort_id, channel, content)
     values (auth.uid(), 'chat-test-a', 'secret-room', 'unauthorized channel')$$,
-  '42501', 'cohort A user cannot post to an unlisted channel'
+  '42501', null, 'cohort A user cannot post to an unlisted channel'
 );
 
 select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000002', true);
@@ -50,7 +49,7 @@ select is((select count(*)::int from public.chat_messages), 1, 'cohort B user se
 select throws_ok(
   $$insert into public.chat_messages (user_id, cohort_id, channel, content)
     values (auth.uid(), 'chat-test-a', 'general', 'cross-cohort post')$$,
-  '42501', 'cohort B user cannot post to cohort A'
+  '42501', null, 'cohort B user cannot post to cohort A'
 );
 
 select * from finish();
