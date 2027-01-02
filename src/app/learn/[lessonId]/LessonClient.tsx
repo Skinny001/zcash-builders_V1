@@ -141,6 +141,9 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
       setStageLessons(stageList.map(l => ({ id: l.id, title: l.title, completed: completedSet.has(l.id) })))
 
       setLoading(false)
+
+      /* Record that the lesson was opened. Nothing on the page waits for this. */
+      if (!completedSet.has(activeLesson.id)) await supabase.rpc('start_lesson', { p_lesson_id: activeLesson.id })
     })()
     return () => { cancelled = true }
   }, [lessonId, router, staticLesson, supabase])
@@ -161,59 +164,18 @@ export default function LessonPage({ lessonId }: { lessonId: string }) {
     if (!supabase || !profile || !lesson || marking || completed) return
     setMarking(true)
 
-    /* Preferred path: the server awards XP from its own catalog, so the total
-       can't be forged by the client. */
-    const { data: rpc, error: rpcErr } = await supabase.rpc('complete_lesson', { p_lesson_id: lesson.id })
-
-    if (!rpcErr) {
-      const res = (rpc ?? {}) as { ok?: boolean; xp?: number; awarded?: number; message?: string }
-      if (!res.ok) {
-        showToast(res.message || 'Could not complete the lesson — try again', 'error')
-        setMarking(false)
-        return
-      }
-      if (typeof res.xp === 'number') {
-        setProfile((p: Profile | null) => p ? { ...p, xp: res.xp! } : p)
-      }
-      showToast((res.awarded ?? 0) > 0 ? `+${res.awarded} XP earned! Lesson complete 🎉` : 'Lesson complete 🎉', 'success')
-      markAsDone()
-      return
-    }
-
-    /* Fallback for before the server-side XP migration is applied: write directly.
-       Once the migration is in place the RPC above always handles it, and these
-       direct writes are rejected by the guard trigger. */
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) { setMarking(false); return }
-
-    const { error: progressErr } = await supabase
-      .from('lesson_progress')
-      .upsert({
-        user_id: user.id,
-        stage: lesson.stage,
-        lesson_id: lesson.id,
-        completed: true,
-        completed_at: new Date().toISOString(),
-      }, { onConflict: 'user_id,lesson_id' })
-
-    if (progressErr) {
-      showToast('Could not save progress — try again', 'error')
+    /* The server checks access and awards XP from its own catalog. */
+    const { data, error } = await supabase.rpc('complete_lesson', { p_lesson_id: lesson.id })
+    const res = (data ?? {}) as { ok?: boolean; xp?: number; awarded?: number; message?: string }
+    if (error || !res.ok) {
+      showToast(res.message || 'Could not complete the lesson — try again', 'error')
       setMarking(false)
       return
     }
-
-    const { error: xpErr } = await supabase
-      .from('profiles')
-      .update({ xp: (profile.xp ?? 0) + lesson.xp })
-      .eq('id', user.id)
-
-    if (xpErr) {
-      showToast('Progress saved — XP update failed', 'error')
-    } else {
-      setProfile((p: Profile | null) => p ? { ...p, xp: (p.xp ?? 0) + lesson.xp } : p)
-      showToast(`+${lesson.xp} XP earned! Lesson complete 🎉`, 'success')
+    if (typeof res.xp === 'number') {
+      setProfile((p: Profile | null) => p ? { ...p, xp: res.xp! } : p)
     }
-
+    showToast((res.awarded ?? 0) > 0 ? `+${res.awarded} XP earned! Lesson complete 🎉` : 'Lesson complete 🎉', 'success')
     markAsDone()
   }
 

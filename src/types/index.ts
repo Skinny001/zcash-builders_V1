@@ -63,6 +63,8 @@ export interface Cohort {
   max_students: number | null   // null = uncapped / unlimited seats
   status: 'upcoming' | 'active' | 'open' | 'completed'
   is_public?: boolean
+  /** Days to complete a new lesson before access ends. Empty: access does not end. */
+  progress_window_days?: number | null
 }
 
 // Mirrors public.lesson_progress — unique(user_id, lesson_id)
@@ -73,6 +75,7 @@ export interface LessonProgress {
   lesson_id: string
   completed: boolean
   completed_at?: string
+  started_at?: string
   time_spent_mins?: number
   bookmarked?: boolean
 }
