@@ -15,14 +15,14 @@ export default async function LessonRoute({ params }: { params: Promise<{ lesson
 
   const builtIn = getLesson(lessonId)
   const [profile, openCohort, custom] = await Promise.all([
-    client.from('profiles').select('name, role, cohort_id').eq('id', user.id).maybeSingle(),
+    client.from('profiles').select('id, name, role, cohort_id, xp').eq('id', user.id).maybeSingle(),
     client.rpc('my_open_cohort'),
     builtIn ? null : fetchPublishedCustomLesson(client, lessonId),
   ])
   if (profile.error || openCohort.error || custom?.error) throw new Error('Could not check access to the lesson')
   if (!builtIn && !custom?.lesson) notFound()
   if (!profile.data?.cohort_id) redirect('/portal')
-  if (!openCohort.data) return <AccessEnded {...profile.data} />
+  if (!openCohort.data) return <AccessEnded client={client} profile={profile.data} />
 
   const lesson = builtIn ?? toLesson(custom!.lesson!, await fetchCustomLessonContent(client, lessonId))
   return <LessonClient key={lesson.id} lesson={lesson} />
