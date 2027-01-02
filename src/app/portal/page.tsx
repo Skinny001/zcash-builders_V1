@@ -84,6 +84,7 @@ export default function PortalPage() {
   const [msgInput,      setMsgInput]      = useState('')
   const [sending,       setSending]       = useState(false)
   const [chatError,     setChatError]     = useState('')
+  const [accessEnded,   setAccessEnded]   = useState(false)
   const [editOpen,      setEditOpen]      = useState(false)
   const [editForm,      setEditForm]      = useState<Partial<Profile>>({})
   const [saving,        setSaving]        = useState(false)
@@ -95,12 +96,13 @@ export default function PortalPage() {
     const cohortId = profileRes.data?.cohort_id
     if (profileRes.data) { setProfile(profileRes.data); setEditForm(profileRes.data) }
 
-    const [achieveRes, progressRes, labRes, loaded, leaderRes] = await Promise.all([
+    const [achieveRes, progressRes, labRes, loaded, leaderRes, openRes] = await Promise.all([
       client.from('achievements').select('achievement_id').eq('user_id', userId),
       client.from('lesson_progress').select('lesson_id').eq('user_id', userId).eq('completed', true),
       client.from('lab_submissions').select('lab_id').eq('user_id', userId),
       fetchCohortProgram(client, cohortId),
       client.from('profiles').select('id, name, xp').order('xp', { ascending: false }).limit(10),
+      client.rpc('my_open_cohort'),
     ])
     const msgsRes = cohortId ? await client.from('chat_messages')
         .select('*, profiles(name)')
@@ -114,6 +116,7 @@ export default function PortalPage() {
     setSubmittedLabs(new Set((labRes.data ?? []).map(r => r.lab_id as string)))
     if (leaderRes.data)  setLeaderboard(leaderRes.data)
     setMessages(msgsRes.data || [])
+    setAccessEnded(!!cohortId && !openRes.error && !openRes.data)
     setLoading(false)
   }
 
@@ -438,6 +441,8 @@ export default function PortalPage() {
                   <span style={{ fontSize: '12px', color: 'var(--ink-5)', fontFamily: 'var(--mono)', lineHeight: 1.7 }}>
                     {!profile?.cohort_id
                       ? <>Chat is available after you join a cohort.</>
+                      : accessEnded
+                      ? <>Your access to this cohort has ended, so the chat is closed.</>
                       : <>No messages yet.<br />Be the first to say hi.</>}
                   </span>
                 </div>
@@ -463,8 +468,8 @@ export default function PortalPage() {
             {/* Message input */}
             <form onSubmit={sendMessage} style={{ padding: '12px 16px', borderTop: '1px solid var(--line)', display: 'flex', gap: '8px' }}>
               <input type="text" value={msgInput} onChange={e => setMsgInput(e.target.value)}
-                placeholder={profile?.cohort_id ? `#${activeChannel}` : 'Join a cohort to chat'}
-                disabled={!profile?.cohort_id || sending}
+                placeholder={accessEnded ? 'Chat is closed' : profile?.cohort_id ? `#${activeChannel}` : 'Join a cohort to chat'}
+                disabled={!profile?.cohort_id || accessEnded || sending}
                 style={{ flex: 1, background: 'var(--bg-3)', border: '1px solid var(--line-2)', color: 'var(--ink)', padding: '8px 11px', borderRadius: '7px', fontSize: '12px', fontFamily: 'var(--sans)', outline: 'none', minHeight: '36px' }}
                 onFocus={e => e.target.style.borderColor = 'var(--gold)'}
                 onBlur={e => e.target.style.borderColor = 'var(--line-2)'}
