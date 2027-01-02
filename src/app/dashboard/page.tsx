@@ -10,8 +10,7 @@ import Sidebar from '@/components/nav/Sidebar'
 import Crest from '@/components/ui/Crest'
 import type { Profile, LabSubmission, LabStatus } from '@/types'
 import { STAGE_META } from '@/lib/design-tokens'
-import { LESSON_MAP } from '@/lib/curriculum/lessons'
-import type { LabMeta, LessonMeta } from '@/lib/curriculum/outline'
+import { LESSON_META_MAP, type LabMeta, type LessonMeta } from '@/lib/curriculum/outline'
 import { fetchCohortProgram, type CohortProgram } from '@/lib/curriculum/cohort-program'
 
 // ── curriculum ────────────────────────────────────────────────
@@ -73,7 +72,7 @@ function LabPanel({ lab, stageColor, submission, autoReview, onSubmit }: {
   const [error,      setError]      = useState<string | null>(null)
 
   const status = submission ? LAB_STATUS[submission.status] : null
-  const relatedLesson = LESSON_MAP.get(lab.lessonId)
+  const relatedLesson = LESSON_META_MAP.get(lab.lessonId)
   // A reviewer asking for changes reopens the form for a resubmission
   const canSubmit = !submission || submission.status === 'revision_requested'
 
@@ -265,6 +264,7 @@ export default function DashboardPage() {
       }, { onConflict: 'user_id,lab_id' })
       .select()
       .single()
+    if (error?.code === '42501') return 'Your access to this cohort has ended, so labs cannot be submitted.'
     if (error || !data) return 'Could not submit your lab — please try again.'
     const submission = data as LabSubmission
     setLabSubs(prev => ({ ...prev, [lab.id]: submission }))
