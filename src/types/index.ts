@@ -41,6 +41,7 @@ export interface Application {
   motivation?: string
   status: 'pending' | 'accepted' | 'waitlisted' | 'rejected'
   cohort_id?: string
+  user_id?: string      // the applicant's account, when known
   reviewed_by?: string
   reviewed_at?: string
   admin_notes?: string

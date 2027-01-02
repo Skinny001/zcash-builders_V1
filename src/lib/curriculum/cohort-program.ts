@@ -20,6 +20,7 @@ export interface CohortProgram {
   /** Admin-written lessons that belong to no module, so to no program. */
   extraLessons: CustomLessonSummary[]
   autoReview: boolean
+  cohortId: string | null
   startDate: string | null
   /** The region lead who runs the cohort, if any. */
   leadId: string | null
@@ -50,6 +51,7 @@ export async function fetchCohortProgram(client: SupabaseClient, cohortId?: stri
     sessionOf: new Map(program.sessions.flatMap(s => s.moduleKeys.map(key => [key, s.label] as const))),
     extraLessons: custom.filter(l => !l.module_key),
     autoReview: cohort?.lab_review_mode === 'auto',
+    cohortId: cohortId ?? null,
     startDate: cohort?.start_date ?? null,
     leadId: cohort?.region_lead_id ?? null,
   }
