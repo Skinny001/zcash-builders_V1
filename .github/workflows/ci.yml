@@ -37,3 +37,4 @@ jobs:
           version: 2.20.3
       - run: supabase start
       - run: supabase db reset
+      - run: supabase test db
